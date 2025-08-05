@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>iPhone Gyroscope Real-Time Logger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    #output {
+      font-size: 1.5em;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    button {
+      font-size: 1.2em;
+      padding: 10px 20px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>iPhone Gyroscope Real-Time Data</h2>
+<button onclick="requestMotionAccess()">Enable Gyroscope</button>
+<div id="output">Waiting for permission...</div>
+
+<script>
+function requestMotionAccess() {
+  if (typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission()
+      .then(response => {
+        if (response === 'granted') {
+          startLogging();
+        } else {
+          document.getElementById('output').innerText = 'Permission denied.';
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('output').innerText = 'Error requesting permission.';
+      });
+  } else {
+    // Non-iOS devices
+    startLogging();
+  }
+}
+
+function startLogging() {
+  document.getElementById('output').innerText = 'Logging started...';
+
+  window.addEventListener('devicemotion', function(event) {
+    const rot = event.rotationRate;
+    if (rot) {
+      document.getElementById('output').innerHTML = `
+        <strong>Rotation Rate (deg/sec):</strong><br>
+        Alpha (Z): ${rot.alpha?.toFixed(2)}<br>
+        Beta (X): ${rot.beta?.toFixed(2)}<br>
+        Gamma (Y): ${rot.gamma?.toFixed(2)}<br>
+      `;
+    }
+  });
+}
+</script>
+
+</body>
+</html>
